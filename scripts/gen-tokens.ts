@@ -138,7 +138,11 @@ ${cases}
 }
 `;
 
-const out = join(root, 'pkg', 'theme', 'tokens_gen.go');
-writeFileSync(out, source);
+const mygo1 = process.argv.includes('--mygo1');
+const out = join(root, mygo1 ? 'mygo1' : '', 'pkg', 'theme', 'tokens_gen.go');
+const generated = mygo1
+  ? source.replace('import "github.com/egoist/mygo/ui"', 'import s "github.com/egoist/mygo/style"').replaceAll(/\bui\.(Color|RGBA?)\b/g, 's.$1')
+  : source;
+writeFileSync(out, generated);
 execFileSync('gofmt', ['-w', out]);
 console.log(`wrote ${colorKeys.length} colors and ${metricKeys.length} metrics to tokens_gen.go`);
